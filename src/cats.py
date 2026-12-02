@@ -11,23 +11,28 @@ Every cat has:
 def sleeping(breath=0.0, awake=False):
     """Curled up loaf. breath 0..1 lifts the back a little, awake opens the eyes."""
     b = 36 - 6 * breath          # control points of the back
-    outline = ("M 40 104 C 22 104 16 88 20 74 C 22 66 24 58 26 50 L 24 30 L 42 44 "
-               "C 50 41 58 41 64 43 L 78 28 L 80 50 "
-               f"C 110 {b} 160 {b} 178 64 C 188 82 184 100 166 104")
+    # body: starts where the chin rests on the front paw, ends at the paw
+    body = ("M 31 95 C 21 90 17 82 20 74 C 22 66 24 58 26 50 L 24 30 L 42 44 "
+            "C 50 41 58 41 64 43 L 78 28 L 80 50 "
+            f"C 110 {b} 160 {b} 178 64 C 188 82 184 100 166 104 L 52 104")
+    # front paw: a small round bump the chin sits on
+    paw = "M 52 104 L 32 104 C 21 104 21 94 31 94 C 41 94 49 98 52 104"
+    # tail: comes out at the back and wraps around the front on the ground
+    tail = ("M 178 84 C 205 92 207 116 172 116 L 100 114 "
+            "C 90 114 90 102 100 102 L 164 99 C 178 99 182 91 175 89")
     if awake:
         eyes = [("M 38 72 L 38.2 72", 1.9), ("M 60 72 L 60.2 72", 1.9)]
     else:
         eyes = [("M 32 72 Q 38 78 44 72", 0.8), ("M 54 72 Q 60 78 66 72", 0.8)]
     return {
-        "viewbox": (204, 124),
-        "fill": outline + " Z",
+        "viewbox": (206, 126),
+        "fill": [body + " L 31 95 Z", paw + " Z", tail + " Z"],
         "lines": [
-            outline + " L 40 104",
-            "M 166 104 C 186 106 200 96 196 82 C 193 72 183 74 185 83",
+            body + " M 124 104 C 122 88 140 80 156 92",   # with the back leg, so the tail covers it
+            paw,
+            tail,
             *eyes,
             ("M 44 84 Q 47 88 50 84 Q 53 88 56 84", 0.7),
-            ("M 28 104 C 28 95 46 95 46 104", 0.9),
-            ("M 122 104 C 120 86 140 78 156 92", 0.9),
         ],
         "blush": [(30, 80), (68, 80)],
     }

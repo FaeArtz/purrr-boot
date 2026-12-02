@@ -73,11 +73,21 @@ def find_nerd_font():
 
 # ------------------------------------------------------------------ drawing
 def draw_cat(cat, width, stroke, blush=True):
-    """Render a cat from cats.py at a given pixel width."""
+    """Render a cat from cats.py at a given pixel width.
+
+    The first len(fill) lines are outlines that belong to the fill shapes.
+    Each shape is drawn with its outline in order, so later ones (a tail)
+    sit on top of earlier ones (the body). Then the cheeks, then the rest of
+    the lines (eyes, mouth, legs) on top of everything.
+    """
     vw, vh = cat["viewbox"]
     w, h = width, int(width * vh / vw)
-    img = ink.render(cat["lines"], cat["viewbox"], (w, h), rgb("ink"), stroke,
-                     fills=[(cat["fill"], rgb("bg"))])
+    fills = cat["fill"] if isinstance(cat["fill"], list) else [cat["fill"]]
+    lines = cat["lines"]
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    for shape, outline in zip(fills, lines):
+        out.alpha_composite(ink.render([outline], cat["viewbox"], (w, h), rgb("ink"), stroke,
+                                       fills=[(shape, rgb("bg"))]))
     if blush and cat.get("blush"):
         cheeks = Image.new("RGBA", (w * 4, h * 4), (0, 0, 0, 0))
         d = ImageDraw.Draw(cheeks)
@@ -85,17 +95,11 @@ def draw_cat(cat, width, stroke, blush=True):
         for bx, by in cat["blush"]:
             r = 5.5 * s
             d.ellipse([bx * s - r, by * s - r * 0.6, bx * s + r, by * s + r * 0.6], fill=rgb("blush", 170))
-        cheeks = cheeks.resize((w, h), Image.LANCZOS)
-        out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        # cheeks go under the lines but over the body fill
-        fill_only = ink.render([], cat["viewbox"], (w, h), rgb("ink"), stroke,
-                               fills=[(cat["fill"], rgb("bg"))])
-        out.alpha_composite(fill_only)
-        out.alpha_composite(cheeks)
-        lines_only = ink.render(cat["lines"], cat["viewbox"], (w, h), rgb("ink"), stroke)
-        out.alpha_composite(lines_only)
-        return out
-    return img
+        out.alpha_composite(cheeks.resize((w, h), Image.LANCZOS))
+    rest = lines[len(fills):]
+    if rest:
+        out.alpha_composite(ink.render(rest, cat["viewbox"], (w, h), rgb("ink"), stroke))
+    return out
 
 
 def blanket(width, height, stroke):
