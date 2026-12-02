@@ -22,9 +22,12 @@ mascots. Go check it out :3
 
 ## The kitty icons
 
+![the sleeping cat and the kitty icons up close](docs/kitties.png)
+
 Every OS gets a cat with a little collar tag that has the logo on it. Arch is
 the one sitting, Windows is the one stretching (it needs a while to get
-going), plain Linux is a cat loaf and everything else gets a cat face. The
+going), plain Linux is a cat loaf and everything else gets a cat face. The one with
+the shield is for a secure gaming boot entry (`vg-secure.efi`). The
 tools at the bottom sit inside a cat head.
 
 Want a different cat for your OS? Look at `POSES` in `src/gen.py`.
