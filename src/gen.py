@@ -358,6 +358,12 @@ def make_font(size):
     """rEFInd bitmap font, 96 equal cells. Nunito isn't monospaced: the cell
     fits an average letter and the few wide ones (m, w, M, W, @...) get
     squeezed a bit instead of making every gap huge."""
+    # rEFInd draws the font as it is on light backgrounds, but INVERTS it on
+    # dark ones. So for a dark palette the bitmap gets the inverted colour and
+    # rEFInd flips it back to the one we want.
+    color = rgb("ink")
+    if sum(rgb("bg")[:3]) / 3 < 128:
+        color = tuple(255 - c for c in color[:3]) + color[3:]
     f = nunito(size, "Bold")
     chars = [chr(c) for c in range(32, 127)] + ["?"]
     cell = int(f.getlength("n") * 1.25)
@@ -366,7 +372,7 @@ def make_font(size):
     img = Image.new("RGBA", (cell * 96, h), (0, 0, 0, 0))
     for i, ch in enumerate(chars):
         g = Image.new("RGBA", (int(f.getlength(ch)) + 4, h), (0, 0, 0, 0))
-        ImageDraw.Draw(g).text((2, S(2)), ch, font=f, fill=rgb("ink"))
+        ImageDraw.Draw(g).text((2, S(2)), ch, font=f, fill=color)
         if g.width > cell:
             g = g.resize((cell, h), Image.LANCZOS)
         img.alpha_composite(g, (i * cell + (cell - g.width) // 2, 0))

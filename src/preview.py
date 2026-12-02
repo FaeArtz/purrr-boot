@@ -27,6 +27,10 @@ def refind_preview(base, out):
     big, small = int(conf(refind, "big_icon_size")), int(conf(refind, "small_icon_size"))
     font = Image.open(os.path.join(refind, conf(refind, "font").replace("themes/purrr-boot/", ""))).convert("RGBA")
     cell = font.width // 96
+    # rEFInd inverts the font on dark backgrounds (gen.py stores it pre-inverted)
+    if sum(bg.getpixel((2, 2))[:3]) / 3 < 128:
+        r, g, b, a = font.split()
+        font = Image.merge("RGBA", (*[c.point(lambda v: 255 - v) for c in (r, g, b)], a))
 
     def icon(name):
         return Image.open(os.path.join(refind, "icons", name + ".png")).convert("RGBA")
