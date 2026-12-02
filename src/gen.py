@@ -324,6 +324,11 @@ def make_icons(big, small, nerd):
     for name, cp in OS_GLYPHS.items():
         make_os_icon(big, name, cp, nerd).save(os.path.join(out, f"os_{name}.png"))
     make_os_icon(big, "unknown", None, nerd).save(os.path.join(out, "os_unknown.png"))
+    # arch lts: the arch cat with "lts" top left, away from the drive badge
+    lts = make_os_icon(big, "arch", OS_GLYPHS["arch"], nerd)
+    t = text_img("lts", nunito(int(big * 0.13)), rgb("accent"))
+    lts.alpha_composite(t, (int(big * 0.02), int(big * 0.02)))
+    lts.save(os.path.join(out, "os_arch_lts.png"))
     for name, cp in SMALL_GLYPHS.items():
         make_small_icon(small, cp, nerd).save(os.path.join(out, f"{name}.png"))
     for name, cp in BADGE_GLYPHS.items():

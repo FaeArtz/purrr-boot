@@ -38,8 +38,8 @@ sudo ./install.sh refind
 sudo ./install.sh plymouth     # optional, the boot animation
 ```
 
-Pick a palette with `--palette night` or `--palette oled` (see below), the
-default is `cream`.
+Pick a palette with `--palette night`, `--palette oled` or `--palette purrr`
+(see below), the default is `cream`.
 
 If you have python with pillow installed, the script draws the theme fresh for
 your screen size and puts your hostname on it. Without it you get the ready
@@ -59,7 +59,7 @@ command line and a `mkinitcpio -P` afterwards. The script reminds you.
 
 ## Colors
 
-Three palettes come with it:
+Four palettes come with it:
 
 **cream** (default), like a sketchbook
 ![cream](docs/palette-cream.png)
@@ -70,6 +70,9 @@ Three palettes come with it:
 **oled**, pure black for people who don't like the creamy look (and on OLED
 screens the black pixels are actually off)
 ![oled](docs/palette-oled.png)
+
+**purrr**, in the colors of the purrr.chat logo
+![purrr](docs/palette-purrr.png)
 
 ### Making your own
 

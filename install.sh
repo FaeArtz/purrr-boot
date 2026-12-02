@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs purrr-boot.
-#   sudo ./install.sh refind   [--palette cream|night|oled] [--size WxH] [refind-dir]
-#   sudo ./install.sh plymouth [--palette cream|night|oled] [--size WxH]
+#   sudo ./install.sh refind   [--palette cream|night|oled|purrr] [--size WxH] [refind-dir]
+#   sudo ./install.sh plymouth [--palette cream|night|oled|purrr] [--size WxH]
 #
 # If python3 with pillow is around, the theme gets drawn fresh for your screen
 # size and hostname. Otherwise the ready made 2560x1440 version from build/ is
@@ -110,5 +110,5 @@ NOTE
 case "$PART" in
     refind)   install_refind ;;
     plymouth) install_plymouth ;;
-    *) echo "usage: sudo ./install.sh refind|plymouth [--palette cream|night|oled] [--size WxH] [refind-dir]" >&2; exit 1 ;;
+    *) echo "usage: sudo ./install.sh refind|plymouth [--palette cream|night|oled|purrr] [--size WxH] [refind-dir]" >&2; exit 1 ;;
 esac
