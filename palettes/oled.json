@@ -1,0 +1,9 @@
+{
+  "_about": "pure black for oled screens, neutral white lines, no cream anywhere",
+  "bg":     "#000000",
+  "ink":    "#f2f2f2",
+  "soft":   "#4a4a4a",
+  "cushion":"#141414",
+  "accent": "#c4a1f0",
+  "blush":  "#e79bb5"
+}

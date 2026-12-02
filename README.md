@@ -53,7 +53,7 @@ the tags). Nunito is in the repo.
 ```
 python src/gen.py 1920 1080              # your resolution
 python src/gen.py --hostname mybox       # your name in the corner
-python src/gen.py --palette night        # the dark version
+python src/gen.py --palette night        # dark, or oled for pure black
 python src/preview.py --gif              # optional: rebuild the previews
 ```
 
@@ -61,13 +61,17 @@ or `make gen W=1920 H=1080 PALETTE=night`, then run the install script again.
 
 ## Colors
 
-Two palettes come with it:
+Three palettes come with it:
 
 **cream** (default)
 ![cream](docs/palette-cream.png)
 
 **night**
 ![night](docs/palette-night.png)
+
+**oled**, pure black for people who don't like the creamy look (and for OLED
+screens, the black pixels are actually off)
+![oled](docs/palette-oled.png)
 
 For your own, copy one of the files in `palettes/`, change the colors and run
 `python src/gen.py --palette yourfile`. Every color is `#rrggbb`:
