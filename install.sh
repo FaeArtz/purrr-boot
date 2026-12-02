@@ -1,12 +1,61 @@
 #!/usr/bin/env bash
 # Installs purrr-boot.
-#   sudo ./install.sh refind [path-to-refind-dir]
-#   sudo ./install.sh plymouth
+#   sudo ./install.sh refind   [--palette cream|night|oled] [--size WxH] [refind-dir]
+#   sudo ./install.sh plymouth [--palette cream|night|oled] [--size WxH]
+#
+# If python3 with pillow is around, the theme gets drawn fresh for your screen
+# size and hostname. Otherwise the ready made 2560x1440 version from build/ is
+# used, which rEFInd and Plymouth scale to fit.
 set -euo pipefail
 SRC="$(cd "$(dirname "$0")" && pwd)"
 
+PART="${1:-}"; shift || true
+PALETTE=cream
+SIZE=""
+REFIND=""
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --palette) PALETTE="$2"; shift 2 ;;
+        --size)    SIZE="$2"; shift 2 ;;
+        *)         REFIND="$1"; shift ;;
+    esac
+done
+if [[ ! -f "$SRC/palettes/$PALETTE.json" ]]; then
+    echo "unknown palette '$PALETTE', have: $(cd "$SRC/palettes" && ls | sed 's/\.json//' | xargs)" >&2
+    exit 1
+fi
+
+detect_size() {
+    # the preferred mode of the first connected screen, e.g. 1920x1080
+    local c
+    for c in /sys/class/drm/card*-*; do
+        if [[ "$(cat "$c/status" 2>/dev/null)" == connected ]]; then
+            head -1 "$c/modes" 2>/dev/null && return
+        fi
+    done
+}
+
+# fills $THEME with a folder that has refind/ and plymouth/ in it
+pick_theme() {
+    local size="${SIZE:-$(detect_size)}"
+    local host
+    host="$(cat /etc/hostname 2>/dev/null || hostname)"
+    if [[ -n "$size" ]] && command -v python3 >/dev/null && python3 -c "import PIL" 2>/dev/null; then
+        TMP="$(mktemp -d)"
+        trap 'rm -rf "$TMP"' EXIT
+        if python3 "$SRC/src/gen.py" "${size%x*}" "${size#*x}" --palette "$PALETTE" \
+                --hostname "$host" --out "$TMP" >/dev/null; then
+            echo "drew the theme for ${size}, palette $PALETTE, hostname $host"
+            THEME="$TMP"
+            return
+        fi
+        echo "drawing failed, using the ready made version instead" >&2
+    fi
+    THEME="$SRC/build/$PALETTE"
+    echo "using the ready made $PALETTE version (2560x1440, gets scaled)"
+}
+
 install_refind() {
-    local REFIND="${1:-}"
     if [[ -z "$REFIND" ]]; then
         for c in /boot/EFI/refind /boot/efi/EFI/refind /efi/EFI/refind; do
             if [[ -f "$c/refind.conf" ]]; then REFIND="$c"; break; fi
@@ -16,16 +65,15 @@ install_refind() {
         echo "could not find rEFInd, pass its directory: sudo ./install.sh refind /boot/EFI/refind" >&2
         exit 1
     fi
+    pick_theme
     local DST="$REFIND/themes/purrr-boot"
     rm -rf "$DST"
     mkdir -p "$DST"
-    cp -r "$SRC/refind/." "$DST/"
+    cp -r "$THEME/refind/." "$DST/"
     cp "$SRC/LICENSE" "$SRC/src/fonts/OFL-Nunito.txt" "$DST/"
 
     # only one theme can be active, comment out other theme includes
-    if grep -qE '^\s*include\s+themes/' "$REFIND/refind.conf"; then
-        sed -i -E '/themes\/purrr-boot\//! s|^(\s*include\s+themes/)|# \1|' "$REFIND/refind.conf"
-    fi
+    sed -i -E '/themes\/purrr-boot\//! s|^(\s*include\s+themes/)|# \1|' "$REFIND/refind.conf"
     if grep -qE '^\s*include\s+themes/purrr-boot/theme.conf' "$REFIND/refind.conf"; then
         echo "refind.conf already includes purrr-boot"
     else
@@ -41,9 +89,10 @@ install_plymouth() {
         echo "plymouth doesn't seem to be installed (no /usr/share/plymouth/themes)" >&2
         exit 1
     fi
+    pick_theme
     rm -rf "$DST"
     mkdir -p "$DST"
-    cp "$SRC"/plymouth/* "$DST/"
+    cp "$THEME"/plymouth/* "$DST/"
     echo "installed to $DST"
     if command -v plymouth-set-default-theme >/dev/null; then
         plymouth-set-default-theme purrr-boot
@@ -58,8 +107,8 @@ to actually see it during boot you still need (once):
 NOTE
 }
 
-case "${1:-}" in
-    refind)   shift; install_refind "$@" ;;
+case "$PART" in
+    refind)   install_refind ;;
     plymouth) install_plymouth ;;
-    *) echo "usage: sudo ./install.sh refind [refind-dir] | plymouth" >&2; exit 1 ;;
+    *) echo "usage: sudo ./install.sh refind|plymouth [--palette cream|night|oled] [--size WxH] [refind-dir]" >&2; exit 1 ;;
 esac

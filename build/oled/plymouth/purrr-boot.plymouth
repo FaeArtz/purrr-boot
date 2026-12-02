@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=purrr-boot
+Description=A sleeping cat that breathes while you boot and wakes up at the end
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/purrr-boot
+ScriptFile=/usr/share/plymouth/themes/purrr-boot/purrr-boot.script

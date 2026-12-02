@@ -107,11 +107,13 @@ def plymouth_frame(base, progress, t):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gif", action="store_true")
-    ap.add_argument("--dir", default=ROOT)
+    ap.add_argument("--dir", default=os.path.join(ROOT, "build", "cream"),
+                    help="a folder made by gen.py (default: build/cream)")
+    ap.add_argument("--to", default=ROOT, help="where the preview images go (default: the repo)")
     ap.add_argument("--palette-card", metavar="PNG", help="only write a side by side card to PNG")
     args = ap.parse_args()
     if args.palette_card:
-        tmp = os.path.join(args.dir, "PREVIEW.png")
+        tmp = os.path.join(args.dir, "card-tmp.png")
         refind_preview(args.dir, tmp)
         a = Image.open(tmp).resize((800, 450), Image.LANCZOS)
         b = plymouth_frame(args.dir, 0.55, 30).resize((800, 450), Image.LANCZOS)
@@ -119,16 +121,17 @@ def main():
         card.paste(a, (0, 0))
         card.paste(b, (810, 0))
         card.save(args.palette_card)
+        os.remove(tmp)
         print(args.palette_card, "ok")
         return
-    refind_preview(args.dir, os.path.join(args.dir, "PREVIEW.png"))
-    plymouth_frame(args.dir, 0.55, 30).save(os.path.join(args.dir, "PREVIEW-plymouth.png"))
+    refind_preview(args.dir, os.path.join(args.to, "PREVIEW.png"))
+    plymouth_frame(args.dir, 0.55, 30).save(os.path.join(args.to, "PREVIEW-plymouth.png"))
     print("PREVIEW-plymouth.png ok")
     if args.gif:
         frames = [plymouth_frame(args.dir, min(1.0, i / 70), i * 2).resize((960, 540), Image.LANCZOS)
                   for i in range(80)]
         frames += [frames[-1]] * 15
-        frames[0].save(os.path.join(args.dir, "PREVIEW-plymouth.gif"), save_all=True,
+        frames[0].save(os.path.join(args.to, "PREVIEW-plymouth.gif"), save_all=True,
                        append_images=frames[1:], duration=60, loop=0)
         print("PREVIEW-plymouth.gif ok")
 

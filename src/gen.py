@@ -11,6 +11,9 @@ Usage:
     python src/gen.py --palette night       # dark version
     python src/gen.py --hostname mybox
     python src/gen.py --out /some/dir       # write refind/ and plymouth/ there
+
+Without --out everything lands in build/<palette>/, which is also where the
+install script looks for the ready made versions.
 """
 import argparse
 import json
@@ -623,15 +626,16 @@ def main():
     ap.add_argument("height", nargs="?", type=int, default=None, help="default: 16:9 from the width")
     ap.add_argument("--palette", default="cream", help="name in palettes/ or a path to a .json")
     ap.add_argument("--hostname", default=socket.gethostname())
-    ap.add_argument("--out", default=ROOT, help="write refind/ and plymouth/ here (default: the repo)")
+    ap.add_argument("--out", default=None, help="write refind/ and plymouth/ here (default: build/<palette>)")
     args = ap.parse_args()
 
     W = args.width
     H = args.height or round(W * 9 / 16)
     SCALE = min(W / DESIGN_W, H / DESIGN_H)
     P, ppath = load_palette(args.palette)
-    REFIND = os.path.join(args.out, "refind")
-    PLYMOUTH = os.path.join(args.out, "plymouth")
+    out = args.out or os.path.join(ROOT, "build", os.path.splitext(os.path.basename(ppath))[0])
+    REFIND = os.path.join(out, "refind")
+    PLYMOUTH = os.path.join(out, "plymouth")
     os.makedirs(REFIND, exist_ok=True)
     nerd = find_nerd_font()
     print(f"purrr-boot @ {W}x{H}, palette {os.path.basename(ppath)}, host {args.hostname}")
