@@ -18,7 +18,8 @@ My girlfriend Ashley is building [purrr.chat](https://purrr.chat), a cat themed
 chat app, and there's a whole little purrr world around it by now (her code
 lives on [git.purrr.chat](https://git.purrr.chat)). This theme is my small
 addition to it, so it's named after purrr and the cats are kind of its
-mascots. Go check it out :3
+mascots. Come say hi and
+[join the purrr community den](https://purrr.chat/i/community?from=purrr-boot) :3
 
 ## The kitty icons
 
