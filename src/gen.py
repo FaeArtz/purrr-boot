@@ -333,6 +333,15 @@ def make_icons(big, small, nerd):
     t = text_img("lts", nunito(int(big * 0.13)), rgb("accent"))
     lts.alpha_composite(t, (int(big * 0.02), int(big * 0.02)))
     lts.save(os.path.join(out, "os_arch_lts.png"))
+    # secure gaming (vanguard) entry: a guard cat with a shield tag. rEFInd's
+    # documented way is an icon named like the loader next to it
+    # (vg-secure.png beside vg-secure.efi), the os_ names are for the theme
+    # folder in case it guesses from the file name
+    shield = make_os_icon(big, "vg-secure", 0xF099D, nerd)
+    for n in ("os_vg-secure", "os_vg_secure"):
+        shield.save(os.path.join(out, n + ".png"))
+    os.makedirs(os.path.join(REFIND, "extra"), exist_ok=True)
+    shield.save(os.path.join(REFIND, "extra", "vg-secure.png"))
     for name, cp in SMALL_GLYPHS.items():
         make_small_icon(small, cp, nerd).save(os.path.join(out, f"{name}.png"))
     for name, cp in BADGE_GLYPHS.items():
