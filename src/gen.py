@@ -379,7 +379,11 @@ hideui hints
 
 big_icon_size {big}
 small_icon_size {small}
-resolution {W} {H}
+
+# "max" lets the firmware pick the biggest mode it supports. A fixed value
+# breaks boot ("Error setting graphics mode") on screens that don't have it.
+# The background is made for {W}x{H} and gets scaled to whatever this ends up.
+resolution max
 """)
     print("refind/theme.conf ok")
 
