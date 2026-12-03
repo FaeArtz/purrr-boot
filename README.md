@@ -79,9 +79,11 @@ example), pass it yourself: `--size 1920x1080`.
 out, so going back is just swapping the `#`.
 
 `plymouth` copies the theme to `/usr/share/plymouth/themes/purrr-boot` and
-makes it the default. If you never used Plymouth before, it also has to be in
-your initramfs and `quiet splash` has to be on your kernel command line. The
-script tells you how for your distro (mkinitcpio, update-initramfs or dracut).
+makes it the default. Plymouth runs from the initramfs, so rebuild it after
+every install or update of the theme. If you never used Plymouth before, it
+also has to be in your initramfs and `quiet splash` has to be on your kernel
+command line. The script tells you how for your distro (mkinitcpio,
+update-initramfs or dracut).
 
 ## Colors
 

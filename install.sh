@@ -110,7 +110,7 @@ install_plymouth() {
             echo "on Fedora: dnf install plymouth-plugin-script, then run this again" >&2
             exit 1
         fi
-    elif command -v update-alternatives >/dev/null && [[ -e /usr/share/plymouth/themes/default.plymouth ]]; then
+    elif command -v update-alternatives >/dev/null; then
         # Ubuntu and friends have no plymouth-set-default-theme, the default is an alternative there
         update-alternatives --quiet --install /usr/share/plymouth/themes/default.plymouth \
             default.plymouth "$DST/purrr-boot.plymouth" 100
@@ -120,20 +120,21 @@ install_plymouth() {
         echo "could not set the default theme, set $DST/purrr-boot.plymouth as default with your distro's tool" >&2
     fi
     echo
-    echo "to actually see it during boot you still need (once):"
+    echo "plymouth runs from the initramfs, so it only shows the new theme after a rebuild."
+    echo "to see it during boot:"
     if command -v mkinitcpio >/dev/null; then
         echo "  - 'plymouth' in the HOOKS of /etc/mkinitcpio.conf, after 'udev' (or 'systemd')"
         echo "  - 'quiet splash' on your kernel command line"
-        echo "  - then rebuild the initramfs: mkinitcpio -P"
+        echo "  - then rebuild the initramfs (again after every install or update): mkinitcpio -P"
     elif command -v update-initramfs >/dev/null; then
         echo "  - 'quiet splash' on your kernel command line"
-        echo "  - then rebuild the initramfs: update-initramfs -u"
+        echo "  - then rebuild the initramfs (again after every install or update): update-initramfs -u"
     elif command -v dracut >/dev/null; then
         echo "  - 'rhgb quiet' (Fedora) or 'quiet splash' on your kernel command line"
-        echo "  - then rebuild the initramfs: dracut -f"
+        echo "  - then rebuild the initramfs (again after every install or update): dracut -f"
     else
         echo "  - plymouth in your initramfs and 'quiet splash' on your kernel command line"
-        echo "  - then rebuild the initramfs with your distro's tool"
+        echo "  - then rebuild the initramfs with your distro's tool (again after every install or update)"
     fi
 }
 
