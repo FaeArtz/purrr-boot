@@ -15,8 +15,11 @@ SIZE=""
 REFIND=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --palette) PALETTE="$2"; shift 2 ;;
-        --size)    SIZE="$2"; shift 2 ;;
+        --palette|--size)
+            if [[ $# -lt 2 || "$2" == -* ]]; then echo "$1 needs a value" >&2; exit 1; fi
+            if [[ "$1" == --palette ]]; then PALETTE="$2"; else SIZE="$2"; fi
+            shift 2 ;;
+        -*)        echo "unknown option '$1' (have: --palette, --size)" >&2; exit 1 ;;
         *)         REFIND="$1"; shift ;;
     esac
 done
@@ -76,6 +79,10 @@ install_refind() {
     sed -i -E '/themes\/purrr-boot\//! s|^(\s*include\s+themes/)|# \1|' "$REFIND/refind.conf"
     if grep -qE '^\s*include\s+themes/purrr-boot/theme.conf' "$REFIND/refind.conf"; then
         echo "refind.conf already includes purrr-boot"
+    elif grep -qE '^\s*#\s*include\s+themes/purrr-boot/theme.conf' "$REFIND/refind.conf"; then
+        # commented out by another theme's installer: switch it back on
+        sed -i -E 's|^\s*#\s*(include\s+themes/purrr-boot/theme.conf)|\1|' "$REFIND/refind.conf"
+        echo "re-enabled 'include themes/purrr-boot/theme.conf' in $REFIND/refind.conf"
     else
         printf '\ninclude themes/purrr-boot/theme.conf\n' >> "$REFIND/refind.conf"
         echo "added 'include themes/purrr-boot/theme.conf' to $REFIND/refind.conf"
