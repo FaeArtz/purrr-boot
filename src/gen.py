@@ -144,6 +144,27 @@ def text_img(text, font, color, pad=4):
 
 
 # ------------------------------------------------------------------ background
+def hint_bar(f):
+    """The key hints as one image: key in ink, word in soft, paws in between."""
+    items, x = [], 0
+    for i, (k, v) in enumerate((("arrows", "choose"), ("enter", "boot"), ("f2", "options"), ("esc", "refresh"))):
+        kt = text_img(k, f, rgb("ink"))
+        vt = text_img(v, f, rgb("soft"))
+        items.append((kt, x, 0))
+        x += kt.width + S(10)
+        items.append((vt, x, 0))
+        x += vt.width + S(26)
+        if i < 3:
+            p = paw(S(18), rgb("accent"))
+            items.append((p, x, (kt.height - p.height) // 2))
+            x += p.width + S(26)
+    h = max(im.height + y for im, _, y in items)
+    bar = Image.new("RGBA", (x, h), (0, 0, 0, 0))
+    for im, ix, iy in items:
+        bar.alpha_composite(im, (ix, iy))
+    return bar
+
+
 def make_background(hostname):
     img = Image.new("RGBA", (W, H), rgb("bg"))
 
@@ -164,20 +185,14 @@ def make_background(hostname):
     name = text_img(hostname.lower(), nunito(S(44)), rgb("ink"))
     img.alpha_composite(name, (S(110) + head.width + S(20), S(96) + (head.height - name.height) // 2 + S(4)))
 
-    # key hints bottom left, quiet
-    f = nunito(S(26), "Bold")
-    x, y = S(110), H - S(150)
-    for i, (k, v) in enumerate((("arrows", "choose"), ("enter", "boot"), ("f2", "options"), ("esc", "refresh"))):
-        kt = text_img(k, f, rgb("ink"))
-        vt = text_img(v, f, rgb("soft"))
-        img.alpha_composite(kt, (x, y))
-        x += kt.width + S(10)
-        img.alpha_composite(vt, (x, y))
-        x += vt.width + S(26)
-        if i < 3:
-            p = paw(S(18), rgb("accent"))
-            img.alpha_composite(p, (x, y + (kt.height - p.height) // 2))
-            x += p.width + S(26)
+    # key hints bottom left. On narrow screens (4:3, 5:4) the bar would run
+    # into the cat, so there it gets scaled down to fit the space left of it.
+    bar = hint_bar(nunito(S(26), "Bold"))
+    room = cx - S(10) - S(110) - S(60)
+    if bar.width > room:
+        k = room / bar.width
+        bar = bar.resize((int(bar.width * k), max(1, int(bar.height * k))), Image.LANCZOS)
+    img.alpha_composite(bar, (S(110), H - S(150)))
 
     img.convert("RGB").save(os.path.join(REFIND, "background.png"))
     print("refind/background.png ok")
@@ -401,8 +416,9 @@ selection_small themes/purrr-boot/selection_small.png
 
 font themes/purrr-boot/fonts/{font_name}
 
-# the key hints are painted into the background instead
-hideui hints
+# the key hints are painted into the background instead, and the drive
+# badges on every icon are hidden (the cushion already shows the selection)
+hideui hints,badges
 
 big_icon_size {big}
 small_icon_size {small}

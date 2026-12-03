@@ -50,8 +50,9 @@ def refind_preview(base, out):
     bg.alpha_composite(sel, (x0 - sel.width // 2, cy - sel.height // 2))
     for i, e in enumerate(entries):
         bg.alpha_composite(icon(e), (x0 + i * gap - big // 2, cy - big // 2))
-        b = icon("vol_internal")
-        bg.alpha_composite(b, (x0 + i * gap + big // 2 - b.width, cy + big // 2 - b.height))
+        if "badges" not in conf(refind, "hideui"):
+            b = icon("vol_internal")
+            bg.alpha_composite(b, (x0 + i * gap + big // 2 - b.width, cy + big // 2 - b.height))
 
     ty = cy + big // 2 + big // 6
     tools = ["tool_shell", "func_firmware", "func_reset", "func_shutdown"]
