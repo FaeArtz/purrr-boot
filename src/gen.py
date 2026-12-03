@@ -58,7 +58,14 @@ def nunito(size, weight="ExtraBold"):
     return f
 
 
+# the OS and menu glyphs (59 of them) are bundled as a subset of JetBrains Mono Nerd Font
+# (OFL-1.1, see src/fonts/OFL-purrr-glyphs.txt), so drawing works on any distro
+GLYPH_FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "purrr-glyphs.ttf")
+
+
 def find_nerd_font():
+    if os.path.isfile(GLYPH_FONT):
+        return GLYPH_FONT
     if os.path.isfile(NERD_FONT):
         return NERD_FONT
     try:

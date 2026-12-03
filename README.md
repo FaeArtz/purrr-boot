@@ -35,12 +35,34 @@ Want a different cat for your OS? Look at `POSES` in `src/gen.py`.
 
 ## Install
 
+Any distro, straight from the repo:
+
 ```
 git clone https://github.com/FaeArtz/purrr-boot
 cd purrr-boot
 sudo ./install.sh refind
 sudo ./install.sh plymouth     # optional, the boot animation
 ```
+
+Debian, Ubuntu, Mint, Pop!_OS: grab the `.deb` from the
+[latest release](https://github.com/FaeArtz/purrr-boot/releases/latest), then
+
+```
+sudo apt install ./purrr-boot_*_all.deb
+sudo /usr/share/purrr-boot/install.sh refind
+sudo /usr/share/purrr-boot/install.sh plymouth     # optional
+```
+
+Fedora, openSUSE: grab the `.rpm` from the same page, then
+
+```
+sudo dnf install ./purrr-boot-*.noarch.rpm    # openSUSE: sudo zypper install ./...
+sudo /usr/share/purrr-boot/install.sh refind
+sudo /usr/share/purrr-boot/install.sh plymouth     # optional
+```
+
+The packages only put everything into `/usr/share/purrr-boot`, nothing changes
+on your system until you run `install.sh`. After an update, run it again.
 
 Pick a palette with `--palette night`, `--palette oled` or `--palette purrr`
 (see below), the default is `cream`.
@@ -57,9 +79,9 @@ example), pass it yourself: `--size 1920x1080`.
 out, so going back is just swapping the `#`.
 
 `plymouth` copies the theme to `/usr/share/plymouth/themes/purrr-boot` and
-makes it the default. If you never used Plymouth before you also need the
-`plymouth` hook in `/etc/mkinitcpio.conf`, `quiet splash` on your kernel
-command line and a `mkinitcpio -P` afterwards. The script reminds you.
+makes it the default. If you never used Plymouth before, it also has to be in
+your initramfs and `quiet splash` has to be on your kernel command line. The
+script tells you how for your distro (mkinitcpio, update-initramfs or dracut).
 
 ## Colors
 
@@ -108,12 +130,15 @@ All the cats are drawn in code (`src/cats.py`), there are no image files made
 by hand in here.
 
 The font is [Nunito](https://github.com/googlefonts/nunito) (SIL Open Font
-License, see `src/fonts/OFL-Nunito.txt`). The OS logos come from
-[Nerd Fonts](https://www.nerdfonts.com/) and belong to their projects.
+License, see `src/fonts/OFL-Nunito.txt`). The OS logos and menu icons come from
+[Nerd Fonts](https://www.nerdfonts.com/) and belong to their projects. The 59
+glyphs the theme uses are bundled as a small subset font
+(`src/fonts/purrr-glyphs.ttf`, OFL, see `src/fonts/OFL-purrr-glyphs.txt`), so
+drawing works without installing a Nerd Font.
 
 My other theme: [finn-term](https://github.com/FaeArtz/refind-finn-term),
 terminal style in black, purple and pink.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Nunito is OFL.
+MIT, see [LICENSE](LICENSE). Nunito and the glyph subset are OFL.

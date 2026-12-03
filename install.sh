@@ -95,16 +95,31 @@ install_plymouth() {
     cp "$THEME"/plymouth/* "$DST/"
     echo "installed to $DST"
     if command -v plymouth-set-default-theme >/dev/null; then
-        plymouth-set-default-theme purrr-boot
-        echo "set purrr-boot as the default plymouth theme"
+        if plymouth-set-default-theme purrr-boot; then
+            echo "set purrr-boot as the default plymouth theme"
+        else
+            # purrr-boot is a script theme; some distros ship that plugin separately
+            echo "could not make purrr-boot the default. it needs plymouth's script plugin," >&2
+            echo "on Fedora: dnf install plymouth-plugin-script, then run this again" >&2
+            exit 1
+        fi
     fi
-    cat <<'NOTE'
-
-to actually see it during boot you still need (once):
-  - 'plymouth' in the HOOKS of /etc/mkinitcpio.conf, after 'udev' (or 'systemd')
-  - 'quiet splash' on your kernel command line
-  - then rebuild the initramfs: mkinitcpio -P
-NOTE
+    echo
+    echo "to actually see it during boot you still need (once):"
+    if command -v mkinitcpio >/dev/null; then
+        echo "  - 'plymouth' in the HOOKS of /etc/mkinitcpio.conf, after 'udev' (or 'systemd')"
+        echo "  - 'quiet splash' on your kernel command line"
+        echo "  - then rebuild the initramfs: mkinitcpio -P"
+    elif command -v update-initramfs >/dev/null; then
+        echo "  - 'quiet splash' on your kernel command line"
+        echo "  - then rebuild the initramfs: update-initramfs -u"
+    elif command -v dracut >/dev/null; then
+        echo "  - 'rhgb quiet' (Fedora) or 'quiet splash' on your kernel command line"
+        echo "  - then rebuild the initramfs: dracut -f"
+    else
+        echo "  - plymouth in your initramfs and 'quiet splash' on your kernel command line"
+        echo "  - then rebuild the initramfs with your distro's tool"
+    fi
 }
 
 case "$PART" in
