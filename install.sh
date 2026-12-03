@@ -110,6 +110,14 @@ install_plymouth() {
             echo "on Fedora: dnf install plymouth-plugin-script, then run this again" >&2
             exit 1
         fi
+    elif command -v update-alternatives >/dev/null && [[ -e /usr/share/plymouth/themes/default.plymouth ]]; then
+        # Ubuntu and friends have no plymouth-set-default-theme, the default is an alternative there
+        update-alternatives --quiet --install /usr/share/plymouth/themes/default.plymouth \
+            default.plymouth "$DST/purrr-boot.plymouth" 100
+        update-alternatives --quiet --set default.plymouth "$DST/purrr-boot.plymouth"
+        echo "set purrr-boot as the default plymouth theme"
+    else
+        echo "could not set the default theme, set $DST/purrr-boot.plymouth as default with your distro's tool" >&2
     fi
     echo
     echo "to actually see it during boot you still need (once):"
